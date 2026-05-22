@@ -135,9 +135,7 @@ export function LoginPage() {
 
           {/* Hardcoded Hint Box */}
           <div className="mt-6 pt-5 border-t border-[#21262D] text-center">
-            <span className="text-[10px] text-gray-500 uppercase tracking-widest font-mono bg-black/20 border border-[#21262D] px-3 py-1.5 rounded-lg inline-block">
-              Demo Credentials: <span className="text-[#FFB000]">karma</span> / <span className="text-[#FFB000]">karma123</span>
-            </span>
+            
           </div>
         </div>
       </motion.div>
