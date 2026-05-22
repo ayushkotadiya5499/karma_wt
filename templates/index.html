@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid-container">
+    <div class="card">
+        <h2>➕ Add New Topic</h2>
+        <form method="post" action="{{ url_for('index') }}">
+            <label for="name">Topic Name:</label>
+            <input type="text" id="name" name="name" required>
+            <label for="difficulty">Select Difficulty:</label>
+            <select id="difficulty" name="difficulty" required>
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
+            </select>
+            <label for="major_topic_id">Select Major Topic:</label>
+            <select id="major_topic_id" name="major_topic_id">
+                <option value="">-- None --</option>
+                {% for major in major_topics %}
+                <option value="{{ major.id }}">{{ major.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Add Topic</button>
+        </form>
+    </div>
+    <div class="card">
+        <h2>🔍 Filter Topics</h2>
+        <form method="get" action="{{ url_for('index') }}">
+             <label for="filter_major_id">Filter by Major Topic:</label>
+             <select id="filter_major_id" name="filter_major_id">
+                <option value="">-- All --</option>
+                {% for major in major_topics %}
+                <option value="{{ major.id }}" {% if request.args.get('filter_major_id') == major.id|string %}selected{% endif %}>
+                    {{ major.name }}
+                </option>
+                {% endfor %}
+            </select>
+            <label for="filter_difficulty">Filter by Difficulty:</label>
+            <select id="filter_difficulty" name="filter_difficulty">
+                <option value="">-- All --</option>
+                <option value="Easy" {% if request.args.get('filter_difficulty') == 'Easy' %}selected{% endif %}>Easy</option>
+                <option value="Medium" {% if request.args.get('filter_difficulty') == 'Medium' %}selected{% endif %}>Medium</option>
+                <option value="Hard" {% if request.args.get('filter_difficulty') == 'Hard' %}selected{% endif %}>Hard</option>
+            </select>
+            <button type="submit">Apply Filter</button>
+        </form>
+    </div>
+</div>
+<div class="card full-width">
+    <h2>📋 All Topics</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th class="col-id">ID</th>
+                    <th class="col-name">Name</th>
+                    <th class="col-difficulty">Difficulty</th>
+                    <th class="col-major">Major Topic</th>
+                    <th class="col-actions">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for topic in topics %}
+                <tr>
+                    <td>{{ topic.id }}</td>
+                    <td><a href="{{ url_for('topic_details', topic_id=topic.id) }}" class="topic-link">{{ topic.name }}</a></td>
+                    <td><span class="info-tag {{ get_row_color_class(topic.difficulty) }}">{{ topic.difficulty }}</span></td>
+                    <td>
+                        {% if topic.major_name %}
+                            <span class="info-tag tag-major">{{ topic.major_name }}</span>
+                        {% else %}
+                            <span class="info-tag tag-none">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            <a href="{{ url_for('topic_details', topic_id=topic.id) }}" class="button btn-view-resources">View Resources</a>
+                            <form class="inline-form" action="{{ url_for('delete_topic', topic_id=topic.id) }}" method="post" onsubmit="return confirm('Are you sure you want to delete this topic and all its resources?');">
+                                <button type="submit" class="btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" style="text-align: center; padding: 20px;">No topics found. Try adding some!</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

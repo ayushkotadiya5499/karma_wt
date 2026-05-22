@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="topic-header-container">
+    <a href="{{ url_for('index') }}" class="button btn-back">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Back to All Topics
+    </a>
+    <div class="card topic-identity-card">
+        <h1>{{ topic.name }}</h1>
+        <div class="topic-meta">
+            <span class="difficulty-tag {{ get_row_color_class(topic.difficulty) }}">{{ topic.difficulty }}</span>
+            <div class="major-topic-box">
+                <strong>Major Topic:</strong>
+                <span>{{ topic.major_name or 'N/A' }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card full-width">
+    <h2>➕ Add New Resource</h2>
+    <form method="post" action="{{ url_for('topic_details', topic_id=topic.id) }}" enctype="multipart/form-data" class="add-resource-form">
+        <div>
+            <label for="resource_type">Resource Type:</label>
+            <select id="resource_type" name="resource_type" onchange="toggleResourceInputs()" required>
+                <option value="link">Website Link</option>
+                <option value="youtube">YouTube Link</option>
+                <option value="image">Image File</option>
+                <option value="pdf">PDF File</option>
+                <option value="video">Video File</option>
+                <option value="audio">Audio File</option>
+                <option value="code">Code File</option>
+            </select>
+        </div>
+        <div id="link_input_group" style="display: none;">
+            <label for="link_url">URL:</label>
+            <input type="url" id="link_url" name="link_url" placeholder="https://example.com/resource">
+        </div>
+        <div id="youtube_input_group" style="display: none;">
+            <label for="youtube_url">YouTube URL:</label>
+            <input type="url" id="youtube_url" name="youtube_url" placeholder="https://www.youtube.com/watch?v=VIDEO_ID">
+        </div>
+        <div id="file_input_group" style="display: none;">
+            <label for="file">Select File:</label>
+            <input type="file" id="file" name="file">
+        </div>
+        <div>
+            <label for="description">Description:</label>
+            <input type="text" id="description" name="description" placeholder="A brief description of the resource" required>
+        </div>
+        <button type="submit">Add Resource</button>
+    </form>
+</div>
+<div class="card full-width">
+    <h2>📚 Resources</h2>
+    {% if resources %}
+        <div class="resource-grid">
+            {% for resource in resources %}
+            <div class="resource-card">
+                <div class="resource-preview">
+                    {% if resource.type == 'link' %}
+                        <a href="{{ resource.path_or_url }}" target="_blank" title="Open Link" class="microlink-preview">
+                            <img src="https://api.microlink.io/?url={{ resource.path_or_url }}&screenshot=true&embed=screenshot.url" alt="Link Preview" onerror="this.onerror=null;this.src='{{ url_for('static', filename='link_icon_placeholder.svg') }}';">
+                        </a>
+                    {% elif resource.type == 'youtube' and resource.youtube_video_id %}
+                        <iframe width="100%" height="100%" src="https://www.youtube.com/embed/{{ resource.youtube_video_id }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="{{ resource.description }}"></iframe>
+                    {% elif resource.type == 'pdf' and resource.thumbnail_path %}
+                        <a href="{{ url_for('uploaded_file', filename=resource.path_or_url) }}" target="_blank" title="{{ resource.original_filename }}">
+                             <img src="{{ url_for('uploaded_file', filename=resource.thumbnail_path) }}" alt="PDF Preview" class="pdf-thumbnail">
+                        </a>
+                    {% elif resource.type == 'image' %}
+                        <a href="{{ url_for('uploaded_file', filename=resource.path_or_url) }}" target="_blank" title="{{ resource.original_filename }}"><img src="{{ url_for('uploaded_file', filename=resource.path_or_url) }}" alt="{{ resource.description }}"></a>
+                    {% elif resource.type == 'video' %}
+                        <video controls preload="metadata" src="{{ url_for('uploaded_file', filename=resource.path_or_url) }}">Your browser does not support the video tag.</video>
+                    {% elif resource.type == 'audio' %}
+                        <audio controls preload="metadata" class="custom-audio-player" src="{{ url_for('uploaded_file', filename=resource.path_or_url) }}">Your browser does not support the audio element.</audio>
+                    {% else %}
+                        <a href="{{ url_for('uploaded_file', filename=resource.path_or_url) }}" target="_blank" class="generic-file-preview-link">
+                            <div class="icon-preview generic-file-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                                <span>{{ resource.original_filename or 'View File' }}</span>
+                            </div>
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="resource-info">
+                    <p class="resource-title" title="{{ resource.original_filename or resource.path_or_url }}">{{ resource.description }}</p>
+                </div>
+                <div class="resource-actions">
+                    <span class="resource-type-tag">{{ resource.type|capitalize }}</span>
+                    <form class="inline-form" action="{{ url_for('delete_resource', resource_id=resource.id) }}" method="post" onsubmit="return confirm('Are you sure you want to delete this resource?');">
+                        <button type="submit" class="btn-danger">Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="text-align: center; padding: 20px;">No resources added yet for this topic.</p>
+    {% endif %}
+</div>
+<script>
+    function toggleResourceInputs() {
+        var resourceType = document.getElementById('resource_type').value;
+        var linkInputGroup = document.getElementById('link_input_group');
+        var youtubeInputGroup = document.getElementById('youtube_input_group');
+        var fileInputGroup = document.getElementById('file_input_group');
+        linkInputGroup.style.display = 'none';
+        youtubeInputGroup.style.display = 'none';
+        fileInputGroup.style.display = 'none';
+        document.getElementById('link_url').required = false;
+        document.getElementById('youtube_url').required = false;
+        document.getElementById('file').required = false;
+        if (resourceType === 'link') {
+            linkInputGroup.style.display = 'block';
+            document.getElementById('link_url').required = true;
+        } else if (resourceType === 'youtube') {
+            youtubeInputGroup.style.display = 'block';
+            document.getElementById('youtube_url').required = true;
+        } else {
+            fileInputGroup.style.display = 'block';
+            document.getElementById('file').required = true;
+        }
+    }
+    document.addEventListener('DOMContentLoaded', toggleResourceInputs);
+</script>
+{% endblock %}
