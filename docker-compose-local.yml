@@ -1,43 +1,50 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:15
     environment:
-      POSTGRES_USER: topic_manager
-      POSTGRES_PASSWORD: topic_manager
-      POSTGRES_DB: topic_manager
+      POSTGRES_USER: ${POSTGRES_USER:-topic_manager}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-topic_manager}
+      POSTGRES_DB: ${POSTGRES_DB:-topic_manager}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   pgadmin:
     image: dpage/pgadmin4:latest
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@topicmanager.com
-      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@topicmanager.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin123}
     ports:
-      - "5050:80"
+      - "${PGADMIN_PORT:-5050}:80"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
 
   backend:
     build: ./backend
     ports:
-      - "1000:1000"
+      - "${BACKEND_PORT:-1000}:${BACKEND_PORT:-1000}"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     volumes:
       - ./backend:/app
       - uploads:/app/uploads
     environment:
-      - DATABASE_URL=postgresql://topic_manager:topic_manager@postgres:5432/topic_manager
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-topic_manager}:${POSTGRES_PASSWORD:-topic_manager}@postgres:5432/${POSTGRES_DB:-topic_manager}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - GROQ_MODEL=${GROQ_MODEL:-llama3-70b-8192}
 
   frontend:
     build: ./frontend
     ports:
-      - "1001:1001"
+      - "${FRONTEND_PORT:-1001}:${FRONTEND_PORT:-1001}"
     volumes:
       - ./frontend:/app
       - /app/node_modules

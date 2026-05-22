@@ -12,7 +12,7 @@ import {
   Star,
   ArrowRight,
 } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { cn, formatIndianTime } from '@/lib/utils'
 import { topicsApi, majorTopicsApi, Topic, MajorTopic } from '@/lib/api'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogBody, DialogFooter } from '@/components/ui/dialog'
 
@@ -225,9 +225,13 @@ export function DashboardPage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-bold truncate">{topic.name}</h3>
-                        {topic.difficulty && (
-                          <span className="text-xs text-muted-foreground capitalize">{topic.difficulty}</span>
-                        )}
+                        <div className="flex items-center gap-2 mt-0.5">
+                          {topic.difficulty && (
+                            <span className="text-xs text-muted-foreground capitalize">{topic.difficulty}</span>
+                          )}
+                          {topic.difficulty && <span className="text-xs text-muted-foreground/60">•</span>}
+                          <span className="text-xs text-muted-foreground/60">{formatIndianTime(topic.created_at)}</span>
+                        </div>
                       </div>
                     </div>
                   </Link>

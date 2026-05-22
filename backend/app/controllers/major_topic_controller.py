@@ -4,8 +4,9 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.schemas.major_topic import MajorTopicCreate, MajorTopicResponse
 from app.services.major_topic_service import MajorTopicService
+from app.controllers.auth_controller import get_current_user
 
-router = APIRouter(prefix="/api/major-topics", tags=["Major Topics"])
+router = APIRouter(prefix="/api/major-topics", tags=["Major Topics"], dependencies=[Depends(get_current_user)])
 service = MajorTopicService()
 
 

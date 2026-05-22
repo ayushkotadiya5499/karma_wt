@@ -14,9 +14,11 @@ import {
   ChevronRight,
   Sun,
   Moon,
+  LogOut,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/components/providers/ThemeProvider'
+import { useAuth } from '@/context/AuthContext'
 
 // Navigation item type
 interface NavItem {
@@ -159,6 +161,7 @@ function SidebarContent({
   onCloseMobile,
   location,
 }: SidebarContentProps) {
+  const { logout } = useAuth()
   return (
     <div className="flex h-full flex-col">
       {/* Logo Area */}
@@ -329,6 +332,29 @@ function SidebarContent({
               className="relative z-10"
             >
               {resolvedTheme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+            </motion.span>
+          )}
+        </motion.button>
+
+        {/* Logout Button */}
+        <motion.button
+          whileHover={{ x: 4 }}
+          whileTap={{ scale: 0.98 }}
+          onClick={logout}
+          className={cn(
+            'relative flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all duration-200',
+            'text-[#94A3B8] hover:bg-red-500/10 hover:text-red-400 cursor-pointer'
+          )}
+        >
+          <LogOut className="h-5 w-5 flex-shrink-0 transition-colors duration-200" />
+          {!collapsed && (
+            <motion.span
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="relative z-10"
+            >
+              Sign Out
             </motion.span>
           )}
         </motion.button>

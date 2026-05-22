@@ -5,8 +5,9 @@ from typing import List
 from app.database import get_db
 from app.schemas.todo import TodoCreate, TodoUpdate, TodoResponse
 from app.services.todo_service import TodoService
+from app.controllers.auth_controller import get_current_user
 
-router = APIRouter(prefix="/api/todos", tags=["Todos"])
+router = APIRouter(prefix="/api/todos", tags=["Todos"], dependencies=[Depends(get_current_user)])
 service = TodoService()
 
 @router.get("", response_model=List[TodoResponse])

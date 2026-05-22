@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { Trash2, Check } from 'lucide-react';
 import { Todo } from '../types';
-import { formatDistanceToNow } from 'date-fns';
+import { formatIndianTime } from '@/lib/utils';
 
 interface TodoCardProps {
   todo: Todo;
@@ -87,7 +87,7 @@ export function TodoCard({ todo, onToggle, onDelete, isToggling, isDeleting }: T
           {todo.name}
         </p>
         <p className="text-xs text-[#8B949E] mt-0.5">
-          {formatDistanceToNow(new Date(todo.created_at), { addSuffix: true })}
+          {formatIndianTime(todo.created_at)}
         </p>
       </div>
 

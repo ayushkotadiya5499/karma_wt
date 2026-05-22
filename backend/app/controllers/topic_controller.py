@@ -5,8 +5,9 @@ from app.database import get_db
 from app.schemas.topic import TopicCreate, TopicResponse
 from app.services.topic_service import TopicService
 from app.models.major_topic import MajorTopic
+from app.controllers.auth_controller import get_current_user
 
-router = APIRouter(prefix="/api/topics", tags=["Topics"])
+router = APIRouter(prefix="/api/topics", tags=["Topics"], dependencies=[Depends(get_current_user)])
 service = TopicService()
 
 
@@ -22,6 +23,7 @@ def build_topic_response(db: Session, topic) -> dict:
         "difficulty": topic.difficulty,
         "major_id": topic.major_topic_id,
         "major_name": major_name,
+        "created_at": topic.created_at,
     }
 
 

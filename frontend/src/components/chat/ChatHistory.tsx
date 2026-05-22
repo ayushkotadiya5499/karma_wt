@@ -2,6 +2,7 @@ import React from 'react'
 import { Clock, MessageSquare, Trash2, Plus } from 'lucide-react'
 import { ChatConversation } from '@/lib/api'
 import { clsx } from 'clsx'
+import { formatIndianTime } from '@/lib/utils'
 
 interface ChatHistoryProps {
   conversations: ChatConversation[]
@@ -19,15 +20,7 @@ export function ChatHistory({
   onNew,
 }: ChatHistoryProps) {
   const formatDate = (timestamp: number) => {
-    const date = new Date(timestamp)
-    const now = new Date()
-    const diff = now.getTime() - date.getTime()
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24))
-
-    if (days === 0) return 'Today'
-    if (days === 1) return 'Yesterday'
-    if (days < 7) return `${days} days ago`
-    return date.toLocaleDateString()
+    return formatIndianTime(timestamp)
   }
 
   const truncate = (text: string, maxLength: number) => {

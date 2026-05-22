@@ -1,12 +1,5 @@
-import axios from 'axios';
+import { api } from '@/lib/api';
 import { CreateTodoInput, UpdateTodoInput, Todo } from '../types';
-
-const API_BASE = 'http://localhost:1000/api';
-
-const api = axios.create({
-  baseURL: API_BASE,
-  headers: { 'Content-Type': 'application/json' },
-});
 
 export const todosApi = {
   getAll: async (): Promise<Todo[]> => {

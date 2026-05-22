@@ -8,8 +8,9 @@ from app.database import get_db
 from app.schemas.resource import ResourceCreate, ResourceResponse
 from app.services.resource_service import ResourceService
 from app.config import settings
+from app.controllers.auth_controller import get_current_user
 
-router = APIRouter(prefix="/api", tags=["Resources"])
+router = APIRouter(prefix="/api", tags=["Resources"], dependencies=[Depends(get_current_user)])
 service = ResourceService()
 
 

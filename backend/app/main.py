@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import os
 from app.database import engine, Base
-from app.controllers import major_topic_router, topic_router, resource_router, chat_router, todo_router
+from app.controllers import major_topic_router, topic_router, resource_router, chat_router, todo_router, auth_router
 from app.config import settings
 
 Base.metadata.create_all(bind=engine)
@@ -25,6 +25,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth_router)
 app.include_router(major_topic_router)
 app.include_router(topic_router)
 app.include_router(resource_router)

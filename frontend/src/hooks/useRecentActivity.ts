@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { formatIndianTime } from '@/lib/utils'
 
 interface Activity {
   id: string
@@ -47,20 +48,7 @@ export function useRecentActivity() {
 
   // Format relative time
   const formatRelativeTime = useCallback((timestamp: string): string => {
-    const date = new Date(timestamp)
-    const now = new Date()
-    const diffMs = now.getTime() - date.getTime()
-    const diffSecs = Math.floor(diffMs / 1000)
-    const diffMins = Math.floor(diffSecs / 60)
-    const diffHours = Math.floor(diffMins / 60)
-    const diffDays = Math.floor(diffHours / 24)
-
-    if (diffSecs < 60) return 'Just now'
-    if (diffMins < 60) return `${diffMins} min ago`
-    if (diffHours < 24) return `${diffHours}h ago`
-    if (diffDays === 1) return 'Yesterday'
-    if (diffDays < 7) return `${diffDays}d ago`
-    return date.toLocaleDateString()
+    return formatIndianTime(timestamp)
   }, [])
 
   // Get activities by type
